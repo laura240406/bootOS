@@ -1,0 +1,5 @@
+*.img
+*.inc
+*.lst
+lst/*.lst
+software/*

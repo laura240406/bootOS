@@ -1,0 +1,57 @@
+	org 0x7c00
+	bits 16
+	%include "../sysmap.inc"
+start:	mov al, " "
+	call fill
+	mov al, 0x0a
+	int 0x10
+	mov al, "#"
+	call fill
+        int 0x26
+	push cs
+	pop ds
+
+	call get_hex
+        mov byte [bootOS.dap.lba_upper + 3], al
+        call get_hex
+        mov byte [bootOS.dap.lba_upper + 2], al
+        call get_hex
+        mov byte [bootOS.dap.lba_upper + 1], al
+        call get_hex
+        mov byte [bootOS.dap.lba_upper], al
+
+	mov al, "@"
+	call fill
+	int 0x26
+
+	call get_hex
+	mov byte [bootOS.dap.lba_lower + 3], al
+        call get_hex
+        mov byte [bootOS.dap.lba_lower + 2], al
+        call get_hex
+        mov byte [bootOS.dap.lba_lower + 1], al
+        call get_hex
+        mov byte [bootOS.dap.lba_lower], al
+
+end:	int 0x20
+
+get_hex:
+	call bootOS.xdigit             ; Get a hexadecimal digit
+        shl al, 4
+        xchg ax,cx
+        call bootOS.xdigit             ; Get a hexadecimal digit
+        or al,cl
+	ret
+
+fill:	pusha
+	mov ah, 0x0e
+	mov bx, 0x0007
+	int 0x10
+	mov al, "-"
+	mov cx, 8
+.loop:	int 0x10
+	loop .loop
+	mov al, 0x0d
+	int 0x10
+	popa
+	ret
